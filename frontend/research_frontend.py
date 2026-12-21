@@ -255,7 +255,7 @@ def downloads_section():
     if st.sidebar.checkbox("Go to Downloads"):
         strat = st.selectbox(
             "Select a Strat to Download Tradebooks:",
-            ["PCCO_SPOT", "PCCO_OPT", "PRICEMA", "IVIX", "PRICEMACLOSEFILTER", 'VWAP', 'VWAPTRAIL', 'BOLLINGERSHORT', 'PRICEMABANDS', 'BTST', 'AVWAP', 'DONCHAIN', 'ORBSTOCKS', 'EODHEDGE']
+            ["PCCO_SPOT", "PCCO_OPT", "PRICEMA", "IVIX", "PRICEMACLOSEFILTER", 'VWAP', 'VWAPTRAIL', 'BOLLINGERSHORT', 'PRICEMABANDS', 'BTST', 'AVWAP', 'DONCHAIN', 'ORBSTOCKS', 'EODHEDGE', 'BOLLINGERBREAKOUTS']
         )
 
         if strat == "PCCO_SPOT":
@@ -286,6 +286,8 @@ def downloads_section():
             folder_path = './tradesheets/orbstocks/'
         elif strat == 'EODHEDGE':
             folder_path = './tradesheets/eodhedge/'
+        elif strat == 'BOLLINGERBREAKOUTS':
+            folder_path = './tradesheets/bollingerbreakouts/'
         
         
         # Check if folder exists
@@ -526,9 +528,10 @@ def portfolios_driver():
         'ORBSTOCKS': './tradesheets/orbstocks/',
         'EODHEDGE': './tradesheets/eodhedge/',
         'VWAPHEDGE': './tradesheets/vwaphedge/',
-        'VWAPBANDS': './tradesheets/vwapbands/'
+        'VWAPBANDS': './tradesheets/vwapbands/',
+        'BOLLINGERBREAKOUTS': './tradesheets/bollingerbreakouts/'
     }
-    strategies = ['PCCO_SPOT', 'PCCO_OPT', 'PRICEMA', 'PRICEMA_ATR', 'PRICEMA_TRAIL', 'IVIX', 'PRICEMACLOSEFILTER', 'VWAP', 'VWAPTRAIL', 'BOLLINGERSHORT', 'PRICEMABANDS', 'BTST', 'AVWAP', 'DONCHAIN', 'ORBSTOCKS', 'EODHEDGE', 'VWAPHEDGE', 'VWAPBANDS']
+    strategies = ['PCCO_SPOT', 'PCCO_OPT', 'PRICEMA', 'PRICEMA_ATR', 'PRICEMA_TRAIL', 'IVIX', 'PRICEMACLOSEFILTER', 'VWAP', 'VWAPTRAIL', 'BOLLINGERSHORT', 'PRICEMABANDS', 'BTST', 'AVWAP', 'DONCHAIN', 'ORBSTOCKS', 'EODHEDGE', 'VWAPHEDGE', 'VWAPBANDS', 'BOLLINGERBREAKOUTS']
     
     # Select strategies
     strats = st.multiselect('Strategies', strategies)
@@ -630,7 +633,7 @@ def portfolios_driver():
         
 
 def strategy_driver():
-    strategies = ['PCCO_SPOT', 'PCCO_OPT', 'PRICEMA', 'PRICEMA_ATR', 'PRICEMA_TRAIL', 'IVIX', 'PRICEMACLOSEFILTER', 'VWAP', 'VWAPTRAIL', 'BOLLINGERSHORT', 'PRICEMABANDS', 'BTST', 'AVWAP', 'DONCHAIN', 'ORBSTOCKS', 'EODHEDGE', 'INTRADAYSCALP', "VWAPHEDGE", "VWAPBANDS"]  # both options in the same radio
+    strategies = ['PCCO_SPOT', 'PCCO_OPT', 'PRICEMA', 'PRICEMA_ATR', 'PRICEMA_TRAIL', 'IVIX', 'PRICEMACLOSEFILTER', 'VWAP', 'VWAPTRAIL', 'BOLLINGERSHORT', 'PRICEMABANDS', 'BTST', 'AVWAP', 'DONCHAIN', 'ORBSTOCKS', 'EODHEDGE', 'INTRADAYSCALP', "VWAPHEDGE", "VWAPBANDS", "BOLLINGERBREAKOUTS"]  # both options in the same radio
     selected_strat = st.sidebar.radio('Select A Strategy', strategies, key='pcco_strategy')
     folder_paths = {
         'PCCO_SPOT': './tradesheets/pcco/',
@@ -651,7 +654,8 @@ def strategy_driver():
         'EODHEDGE': './tradesheets/eodhedge/',
         'INTRADAYSCALP': './tradesheets/intradayscalp/',
         "VWAPHEDGE": "./tradesheets/vwaphedge/",
-        "VWAPBANDS": "./tradesheets/vwapbands/"
+        "VWAPBANDS": "./tradesheets/vwapbands/",
+        "BOLLINGERBREAKOUTS": "./tradesheets/bollingerbreakouts/"
     }
 
     initial_margin = st.number_input('Initial Margin', 1, 100000000, key='initial_margin')
@@ -821,6 +825,15 @@ def strategy_driver():
         calculate_pl_distribution(folder_path, initial_margin)
 
     elif selected_strat == "VWAPBANDS":
+        folder_path = folder_paths.get(selected_strat)
+        plot_all_eq_curves(folder_path, initial_margin, slippage_pct, slippage_points)
+        calculate_metrics(folder_path, initial_margin, slippage_pct, slippage_points)
+        display_multi_select_strats(folder_path, initial_margin, slippage_pct, slippage_points)
+        display_correlation_matrix(folder_path)
+        calculate_avergae_optimizations(folder_path, initial_margin, slippage_pct, slippage_points)
+        calculate_pl_distribution(folder_path, initial_margin)
+
+    elif selected_strat == "BOLLINGERBREAKOUTS":
         folder_path = folder_paths.get(selected_strat)
         plot_all_eq_curves(folder_path, initial_margin, slippage_pct, slippage_points)
         calculate_metrics(folder_path, initial_margin, slippage_pct, slippage_points)
